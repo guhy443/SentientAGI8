@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🧠 SentientAGI — Day 9 Quiz</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap');
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(120deg, #f6f8fa, #e9f1ff);
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+    .container {
+      background: #fff;
+      border-radius: 15px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+      width: 90%;
+      max-width: 750px;
+      padding: 30px;
+      text-align: center;
+    }
+    h1 { color: #2c3e50; margin-bottom: 15px; }
+    p { color: #555; }
+    .start-page, .quiz-page, .result-page { display: none; }
+    .active { display: block; }
+    button {
+      padding: 10px 25px;
+      font-size: 16px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      background: #3498db;
+      color: white;
+      transition: background 0.3s;
+    }
+    button:hover { background: #2980b9; }
+    .question { margin: 25px 0; text-align: left; }
+    .option {
+      margin: 8px 0;
+      padding: 10px 15px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .option:hover { background: #ecf0f1; }
+    .answer { margin-top: 10px; font-weight: bold; color: #27ae60; display: none; }
+    .timer { font-weight: bold; color: #e74c3c; margin: 10px 0; }
+    .progress-bar {
+      width: 100%; height: 10px; background: #ecf0f1;
+      border-radius: 10px; overflow: hidden; margin-bottom: 15px;
+    }
+    .progress { height: 10px; width: 0%; background: #3498db; transition: width 0.3s; }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- Start Page -->
+    <div class="start-page active">
+      <h1>🧠 SentientAGI — Day 9 Quiz</h1>
+      <p>12 fresh questions. 10 seconds each.  
+         Can you score a perfect 12?</p>
+      <button onclick="startQuiz()">Start Quiz</button>
+    </div>
+
+    <!-- Quiz Page -->
+    <div class="quiz-page">
+      <div class="progress-bar"><div class="progress" id="progress"></div></div>
+      <div class="timer" id="timer">Time Left: 10s</div>
+      <div class="question" id="question"></div>
+      <div id="options"></div>
+      <div class="answer" id="answer"></div>
+    </div>
+
+    <!-- Result Page -->
+    <div class="result-page">
+      <h1>🎯 Quiz Completed!</h1>
+      <p>Your Score: <span id="score"></span>/12</p>
+      <button onclick="restartQuiz()">Play Again</button>
+    </div>
+  </div>
+
+  <script>
+    const quizData = [
+      {q:"What does “Cognitive Transparency” mean in AGI systems?",o:["Hiding reasoning paths","Clearly showing how decisions are made","Encrypting training data","Randomizing outputs"],a:1},
+      {q:"Which process helps AGI reduce inherited data bias?",o:["Repetition learning","Oversampling popular opinions","Counterfactual data balancing","Ignoring diverse inputs"],a:2},
+      {q:"What does the “Ethical Core” in AGI refer to?",o:["Its operating system","Its built-in moral reasoning framework","Its database schema","Its neural architecture"],a:1},
+      {q:"Why is distributed AGI development preferred?",o:["It avoids monopolized intelligence","It increases latency","It hides data","It reduces collaboration"],a:0},
+      {q:"What is “Conscious Computation”?",o:["AI dreaming algorithms","Computation that includes awareness modeling","Random code execution","Automated debugging"],a:1},
+      {q:"Which protocol ensures community-auditable AGI updates?",o:["Private API locks","Open governance ledger","Centralized access keys","Silent rollouts"],a:1},
+      {q:"What is “Ethical Drift” in AGI evolution?",o:["Gradual deviation from human-aligned values","Faster moral improvement","Code optimization","Network speed variation"],a:0},
+      {q:"How does SentientAGI approach data ownership?",o:["Data is fully public","Ownership is ignored","Users retain control and traceability","AI claims all rights"],a:2},
+      {q:"What role does “Human-in-the-loop” serve in AGI?",o:["To slow learning","To guide and correct AI reasoning","To remove emotions","To encrypt outputs"],a:1},
+      {q:"What is “Collective Intelligence Fusion”?",o:["Data compression","Combining multiple human-AI insights ethically","Parallel memory expansion","Predictive caching"],a:1},
+      {q:"Why is emotional context critical in SentientAGI design?",o:["It improves empathy and ethical decision-making","It reduces logic quality","It limits model speed","It creates random bias"],a:0},
+      {q:"What defines SentientAGI’s long-term research vision?",o:["Autonomous dominance","Harmonious co-creation between humans and AGI","Full automation","Closed data silos"],a:1}
+    ];
+
+    let current=0, score=0, timeLeft=10, timer;
+    function startQuiz(){
+      document.querySelector('.start-page').classList.remove('active');
+      document.querySelector('.quiz-page').classList.add('active');
+      current=0; score=0;
+      showQuestion();
+    }
+    function showQuestion(){
+      clearInterval(timer);
+      timeLeft=10;
+      document.getElementById('answer').style.display='none';
+      const q=quizData[current];
+      document.getElementById('question').innerHTML=`<strong>${current+1}. ${q.q}</strong>`;
+      const optDiv=document.getElementById('options');
+      optDiv.innerHTML='';
+      q.o.forEach((text,i)=>{
+        const div=document.createElement('div');
+        div.className='option';
+        div.textContent=text;
+        div.onclick=()=>select(i);
+        optDiv.appendChild(div);
+      });
+      updateProgress();
+      startTimer();
+    }
+    function startTimer(){
+      document.getElementById('timer').textContent=`Time Left: ${timeLeft}s`;
+      timer=setInterval(()=>{
+        timeLeft--;
+        document.getElementById('timer').textContent=`Time Left: ${timeLeft}s`;
+        if(timeLeft<=0){ clearInterval(timer); reveal(); }
+      },1000);
+    }
+    function select(i){
+      clearInterval(timer);
+      if(i===quizData[current].a) score++;
+      reveal();
+    }
+    function reveal(){
+      const ans=quizData[current].a;
+      document.getElementById('answer').style.display='block';
+      document.getElementById('answer').textContent=`✅ Answer: ${quizData[current].o[ans]}`;
+      setTimeout(next,1500);
+    }
+    function next(){
+      current++;
+      if(current<quizData.length) showQuestion();
+      else finish();
+    }
+    function finish(){
+      document.querySelector('.quiz-page').classList.remove('active');
+      document.querySelector('.result-page').classList.add('active');
+      document.getElementById('score').textContent=score;
+    }
+    function restartQuiz(){
+      document.querySelector('.result-page').classList.remove('active');
+      document.querySelector('.start-page').classList.add('active');
+    }
+    function updateProgress(){
+      document.getElementById('progress').style.width=((current)/quizData.length)*100+'%';
+    }
+  </script>
+</body>
+</html>
